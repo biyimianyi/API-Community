@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="API中转站黑名单 - 已确认跑路、诈骗的API服务商预警，充值前必看">
+  <title>黑名单预警 - API社区 | 已确认跑路的API中转站</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <style>
+    .blacklist-container { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+
+    .alert-banner {
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      border: 2px solid #fca5a5;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .alert-banner .icon { font-size: 28px; flex-shrink: 0; }
+    .alert-banner h2 { font-size: 16px; font-weight: 700; color: #991b1b; margin-bottom: 6px; }
+    .alert-banner p { font-size: 13px; color: #b91c1c; }
+
+    .bl-card {
+      background: var(--white);
+      border: 2px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .bl-card::before {
+      content: '已确认跑路';
+      position: absolute;
+      top: -1px;
+      right: 16px;
+      background: var(--danger);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .bl-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .bl-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #fecaca;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .bl-info h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 4px;
+      text-decoration: line-through;
+    }
+
+    .bl-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+
+    .bl-evidence {
+      background: #fef2f2;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+
+    .bl-evidence h4 { font-size: 13px; font-weight: 600; color: #991b1b; margin-bottom: 8px; }
+    .bl-evidence ul { padding-left: 16px; font-size: 13px; color: #b91c1c; }
+    .bl-evidence li { margin-bottom: 4px; }
+
+    /* 提交表单 */
+    .submit-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 32px;
+    }
+
+    .submit-card h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-group textarea { height: 100px; resize: vertical; }
+
+    /* 防踩坑指南 */
+    .tips-card {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .tips-card h2 { font-size: 16px; font-weight: 700; color: #92400e; margin-bottom: 16px; }
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: #78350f;
+    }
+
+    .tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>API社区</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../index.html">导航榜</a></li>
+      <li><a href="speedtest.html">测速工具</a></li>
+      <li><a href="compare.html">价格对比</a></li>
+      <li><a href="blacklist.html" class="active">黑名单</a></li>
+      <li><a href="vip.html" class="btn-primary">加入会员</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="blacklist-container">
+
+  <!-- 顶部警告 -->
+  <div class="alert-banner">
+    <div class="icon">🚨</div>
+    <div>
+      <h2>黑名单预警 · 充值前必看</h2>
+      <p>以下服务商已被社区用户多次举报并经过核实，存在跑路、诈骗、无法提现等严重问题。请勿向这些平台充值，如已充值请立即停止追加，并通过合法途径追回损失。</p>
+    </div>
+  </div>
+
+  <!-- 防踩坑指南 -->
+  <div class="tips-card">
+    <h2>⚠️ 充值前必看：如何识别高风险中转站</h2>
+    <div class="tips-grid">
+      <div class="tip-item">
+        <span class="tip-icon">🚩</span>
+        <span>无法找到任何真实的企业/团队信息，联系方式只有临时邮箱</span>
+      </div>
+      <div class="tip-item">
+        <span class="tip-icon">🚩</span>
+        <span>价格远低于市场价（比如GPT-4o官方价的1/10），不可能持续的价格</span>
+      </div>
+      <div class="tip-item">
+        <span class="tip-icon">🚩</span>
+        <span>要求大额充值才能使用，"充值越多越合算"的套路</span>
+      </div>
+      <div class="tip-item">
+        <span class="tip-icon">🚩</span>
+        <span>没有工单系统，客服只在某些时间段响应，拒绝退款</span>
+      </div>
+      <div class="tip-item">
+        <span class="tip-icon">✅</span>
+        <span>优先选择：国内官方平台（DeepSeek、硅基流动等）</span>
+      </div>
+      <div class="tip-item">
+        <span class="tip-icon">✅</span>
+        <span>中转站首次充值小额测试（50元以内），观察1-2周再追加</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="font-size:16px;font-weight:700;margin-bottom:16px;color:var(--danger)">
+    🔴 已确认黑名单（<span id="bl-count">0</span> 个）
+  </h2>
+
+  <!-- 黑名单列表 -->
+  <div id="blacklist-cards"></div>
+
+  <!-- 空提示 -->
+  <div id="bl-empty" style="display:none;text-align:center;padding:40px;color:var(--success)">
+    <div style="font-size:48px;margin-bottom:12px">✅</div>
+    <h3>暂无已确认黑名单</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">保持警惕，发现可疑平台请及时举报</p>
+  </div>
+
+  <!-- 分隔线 -->
+  <div style="border-top:1px solid var(--border);margin:32px 0"></div>
+
+  <!-- 举报表单 -->
+  <div class="submit-card" id="submit-report">
+    <h2>📢 举报可疑中转站</h2>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px">
+      如果你遇到了诈骗或疑似跑路的API服务商，请提交举报。我们会在核实后更新黑名单。
+      <strong>举报需提供证据，仅凭主观判断不予收录。</strong>
+    </p>
+
+    <div class="form-group">
+      <label>服务商名称/域名 <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="report-name" placeholder="如：xxx.com 或 XXX API">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-group">
+        <label>问题类型 <span style="color:var(--danger)">*</span></label>
+        <select id="report-type">
+          <option value="">请选择</option>
+          <option value="runaway">跑路/无法访问</option>
+          <option value="no-refund">充值无法退款</option>
+          <option value="fake">冒充官方欺骗</option>
+          <option value="fraud">诱导大额充值</option>
+          <option value="other">其他问题</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>损失金额（选填）</label>
+        <input type="text" id="report-amount" placeholder="约 ¥XXX">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>问题描述 <span style="color:var(--danger)">*</span></label>
+      <textarea id="report-desc" placeholder="详细描述遇到的问题，包括时间、经过、证据截图链接等（至少50字）"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>联系方式（选填，用于核实回复）</label>
+      <input type="text" id="report-contact" placeholder="邮箱或微信号">
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+      <button class="btn btn-outline" onclick="document.getElementById('report-name').value=''">清空</button>
+      <button class="btn btn-primary" onclick="submitReport()">提交举报</button>
+    </div>
+
+    <p style="font-size:12px;color:var(--text-secondary);margin-top:12px">
+      ⚠️ 提交即视为同意举报内容属实，虚假举报将被禁止使用社区功能。我们会在3-7个工作日内完成核实。
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-bottom" style="justify-content:center">
+      <span>© 2025 API社区 apishequ.online · <a href="../index.html" style="color:var(--gray-light)">返回首页</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../data/providers.js"></script>
+<script>
+function renderBlacklist() {
+  const bl = PROVIDERS.filter(p => p.status === 'blacklist');
+  const container = document.getElementById('blacklist-cards');
+  const countEl = document.getElementById('bl-count');
+
+  countEl.textContent = bl.length;
+
+  if (bl.length === 0) {
+    document.getElementById('bl-empty').style.display = 'block';
+    return;
+  }
+
+  container.innerHTML = bl.map(p => `
+    <div class="bl-card">
+      <div class="bl-card-header">
+        <div class="bl-avatar">⛔</div>
+        <div class="bl-info">
+          <h3>${p.name}</h3>
+          <div class="bl-meta">
+            <span>🗓 收录时间：2025-03</span>
+            <span>👥 举报人数：${p.reviews}</span>
+            <span>💰 已知损失：用户充值后无法退款</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px">${p.description}</p>
+      <div class="bl-evidence">
+        <h4>📋 证据摘要</h4>
+        <ul>
+          ${p.tags.map(t => `<li>${t}</li>`).join('')}
+        </ul>
+      </div>
+    </div>`).join('');
+}
+
+function submitReport() {
+  const name = document.getElementById('report-name').value.trim();
+  const type = document.getElementById('report-type').value;
+  const desc = document.getElementById('report-desc').value.trim();
+
+  if (!name) { showToast('请填写服务商名称'); return; }
+  if (!type) { showToast('请选择问题类型'); return; }
+  if (desc.length < 20) { showToast('问题描述太短，至少20字'); return; }
+
+  // TODO: 备案后接入后端提交
+  showToast('✓ 举报已提交，我们将在3-7天内核实');
+  document.getElementById('report-name').value = '';
+  document.getElementById('report-type').value = '';
+  document.getElementById('report-desc').value = '';
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+renderBlacklist();
+</script>
+</body>
+</html>

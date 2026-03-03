@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="API社区 - 中国开发者的AI API中转站评测平台。免费测速、真实评分、黑白名单、省钱攻略，帮你找到低价靠谱的API中转服务。">
+  <meta name="keywords" content="API中转站,AI API,GPT API,Claude API,API测评,API对比,API中转,开发者工具">
+  <meta property="og:title" content="API社区 - AI API中转站评测平台">
+  <meta property="og:description" content="帮开发者筛选低价靠谱的AI API中转站，避开骗子渠道">
+  <meta property="og:url" content="https://apishequ.online">
+  <title>API社区 - AI API中转站评测 | 找低价靠谱的API服务</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+
+<!-- 顶部公告 -->
+<div class="notice-bar">
+  🚨 近期发现多个仿冒中转站诈骗事件，请认准 <a href="pages/blacklist.html">黑名单预警</a>，充值前务必查询 &nbsp;|&nbsp;
+  <a href="pages/speedtest.html">🔥 新上线：免费API测速工具</a>
+</div>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>API社区</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">导航榜</a></li>
+      <li><a href="pages/speedtest.html">测速工具</a></li>
+      <li><a href="pages/compare.html">价格对比</a></li>
+      <li><a href="pages/blacklist.html">黑名单</a></li>
+      <li><a href="pages/about.html">关于我们</a></li>
+      <li><a href="pages/vip.html" class="btn-primary">加入会员</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Hero 区域 -->
+<section class="hero">
+  <h1>找到你的完美 AI API 方案</h1>
+  <p>真实评分 · 实时测速 · 黑名单预警 · 省钱攻略<br>告别踩坑，让每一分钱都花在刀刃上</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="num" id="stat-providers">0</span>
+      <span class="label">收录服务商</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num" id="stat-reviews">0</span>
+      <span class="label">用户评价</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num" id="stat-blacklist">0</span>
+      <span class="label">黑名单预警</span>
+    </div>
+  </div>
+</section>
+
+<!-- 搜索/筛选栏 -->
+<div class="search-section">
+  <div class="search-inner">
+    <!-- 搜索框 -->
+    <div class="search-box">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="search-input" placeholder="搜索服务商名称、模型、标签...">
+    </div>
+
+    <!-- 模型筛选 -->
+    <select id="model-select" class="filter-select">
+      <option value="all">全部模型</option>
+      <option value="GPT-4o">GPT-4o</option>
+      <option value="Claude">Claude</option>
+      <option value="DeepSeek">DeepSeek</option>
+      <option value="Gemini">Gemini</option>
+      <option value="Qwen">Qwen</option>
+      <option value="Llama">Llama</option>
+      <option value="Midjourney">Midjourney</option>
+    </select>
+
+    <!-- 排序 -->
+    <select id="sort-select" class="filter-select">
+      <option value="score">按评分排序</option>
+      <option value="reviews">按评价数排序</option>
+      <option value="price_asc">按价格（低到高）</option>
+      <option value="stability">按稳定性排序</option>
+    </select>
+
+    <!-- 价格档位 -->
+    <div class="filter-group">
+      <button class="filter-btn active" data-price="all">全部价格</button>
+      <button class="filter-btn" data-price="1">极低价</button>
+      <button class="filter-btn" data-price="2">低价</button>
+      <button class="filter-btn" data-price="3">中等</button>
+      <button class="filter-btn" id="show-blacklist">显示黑名单</button>
+    </div>
+  </div>
+</div>
+
+<!-- 主内容区 -->
+<div class="main-layout">
+
+  <!-- 左侧：服务商列表 -->
+  <div class="providers-col">
+    <div class="cards-header">
+      <h2>🏆 API 服务商排行榜</h2>
+      <span class="result-count" id="result-count">加载中...</span>
+    </div>
+
+    <!-- 快速入口横幅 -->
+    <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:14px;font-weight:600;color:#166534;margin-bottom:4px">💡 新手推荐路线</div>
+        <div style="font-size:13px;color:#15803d">国内首选：<strong>DeepSeek官方</strong> → 多模型需求：<strong>硅基流动</strong> → 需要GPT/Claude：<strong>AiHubMix</strong></div>
+      </div>
+      <a href="pages/compare.html" class="btn btn-primary" style="white-space:nowrap">一键价格对比 →</a>
+    </div>
+
+    <!-- 服务商卡片容器 -->
+    <div id="providers-list">
+      <!-- 骨架屏 -->
+      <div class="provider-card">
+        <div class="skeleton" style="height:20px;width:60%;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:14px;width:100%;margin-bottom:6px"></div>
+        <div class="skeleton" style="height:14px;width:80%"></div>
+      </div>
+      <div class="provider-card">
+        <div class="skeleton" style="height:20px;width:50%;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:14px;width:100%;margin-bottom:6px"></div>
+        <div class="skeleton" style="height:14px;width:70%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：侧边栏 -->
+  <div class="sidebar-col">
+
+    <!-- 快速测速入口 -->
+    <div class="quick-test">
+      <h3>⚡ 一键测速</h3>
+      <p>实测你的API Key响应延迟和成功率，不存储密钥，纯前端安全处理</p>
+      <a href="pages/speedtest.html" class="btn">立即测速 →</a>
+    </div>
+
+    <!-- 本周口碑榜 -->
+    <div class="sidebar-card">
+      <h3>🏅 本周口碑榜 TOP5</h3>
+      <ul class="rank-list" id="rank-list">
+        <li class="rank-item">
+          <span class="skeleton" style="width:24px;height:24px;border-radius:50%"></span>
+          <span class="skeleton" style="height:14px;flex:1;margin:0 8px"></span>
+          <span class="skeleton" style="width:40px;height:14px"></span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 黑名单预警 -->
+    <div class="sidebar-card" style="border-color:var(--danger)">
+      <h3 style="color:var(--danger)">🚨 黑名单预警</h3>
+      <div id="blacklist-sidebar">加载中...</div>
+      <a href="pages/blacklist.html" style="font-size:13px;display:block;margin-top:12px;text-align:center">
+        查看完整黑名单 →
+      </a>
+    </div>
+
+    <!-- 广告位 -->
+    <div class="ad-slot">
+      <div class="ad-title">📢 推广合作</div>
+      <div class="ad-desc">
+        你的API服务想获得曝光？<br>
+        通过社区认证（评分≥4.0），<br>可申请推荐位展示
+      </div>
+      <a href="pages/about.html#advertise" style="display:block;margin-top:12px;font-size:13px;font-weight:600">了解合作方式 →</a>
+    </div>
+
+    <!-- 贡献榜 -->
+    <div class="sidebar-card">
+      <h3>✍️ 本月贡献榜</h3>
+      <div style="font-size:13px;color:var(--text-secondary)">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <span>🥇 dev_aaa</span><span>28条评价</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <span>🥈 coder_bb</span><span>21条评价</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0">
+          <span>🥉 maker_cc</span><span>17条评价</span>
+        </div>
+        <div style="text-align:center;margin-top:12px">
+          <a href="pages/vip.html" style="font-size:12px">贡献评价可获会员积分 →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 加入社群 -->
+    <div class="sidebar-card" style="background:var(--dark);color:white;border:none">
+      <h3 style="color:white;border-color:var(--dark-3)">💬 加入开发者社群</h3>
+      <p style="font-size:13px;opacity:0.8;margin-bottom:16px">
+        第一时间获取：<br>
+        · 中转站优惠情报<br>
+        · 跑路预警通知<br>
+        · 技术交流讨论
+      </p>
+      <a href="pages/vip.html" class="btn" style="background:var(--primary);color:white;display:block;text-align:center">
+        加入微信群 →
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 底部特性介绍 -->
+<section style="background:var(--white);border-top:1px solid var(--border);padding:48px 20px">
+  <div style="max-width:1000px;margin:0 auto">
+    <h2 style="text-align:center;font-size:1.4rem;margin-bottom:12px">为什么选择 API社区？</h2>
+    <p style="text-align:center;color:var(--text-secondary);margin-bottom:40px">真实用户评测，不接受刷分，保护开发者权益</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px">
+      <div style="text-align:center;padding:24px 16px">
+        <div style="font-size:36px;margin-bottom:12px">⚡</div>
+        <h3 style="font-size:15px;margin-bottom:8px">实时测速工具</h3>
+        <p style="font-size:13px;color:var(--text-secondary)">纯前端处理，不经过服务器，API密钥100%安全</p>
+      </div>
+      <div style="text-align:center;padding:24px 16px">
+        <div style="font-size:36px;margin-bottom:12px">🛡️</div>
+        <h3 style="font-size:15px;margin-bottom:8px">黑名单预警</h3>
+        <p style="font-size:13px;color:var(--text-secondary)">社区核实跑路平台，第一时间发布预警</p>
+      </div>
+      <div style="text-align:center;padding:24px 16px">
+        <div style="font-size:36px;margin-bottom:12px">💰</div>
+        <h3 style="font-size:15px;margin-bottom:8px">价格横向对比</h3>
+        <p style="font-size:13px;color:var(--text-secondary)">同等模型哪家最便宜，数据实时更新</p>
+      </div>
+      <div style="text-align:center;padding:24px 16px">
+        <div style="font-size:36px;margin-bottom:12px">🌟</div>
+        <h3 style="font-size:15px;margin-bottom:8px">真实用户评分</h3>
+        <p style="font-size:13px;color:var(--text-secondary)">评论需登录验证，杜绝刷分，保护用户决策</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo" style="color:white">
+          <div class="logo-icon">⚡</div>
+          <span>API社区</span>
+        </div>
+        <p>中国开发者的AI API中转站评测平台。帮你找到低价靠谱的API服务，规避骗子渠道，让每一分钱都花在刀刃上。</p>
+        <p style="margin-top:12px;font-size:12px">📮 合作/投稿：admin@apishequ.online</p>
+      </div>
+      <div class="footer-col">
+        <h4>产品功能</h4>
+        <ul>
+          <li><a href="index.html">导航榜</a></li>
+          <li><a href="pages/speedtest.html">API测速</a></li>
+          <li><a href="pages/compare.html">价格对比</a></li>
+          <li><a href="pages/blacklist.html">黑名单</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>社区</h4>
+        <ul>
+          <li><a href="pages/vip.html">加入会员</a></li>
+          <li><a href="pages/vip.html">开发者社群</a></li>
+          <li><a href="pages/about.html#submit">提交服务商</a></li>
+          <li><a href="pages/about.html#advertise">推广合作</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>关于</h4>
+        <ul>
+          <li><a href="pages/about.html">关于我们</a></li>
+          <li><a href="pages/about.html#disclaimer">免责声明</a></li>
+          <li><a href="pages/about.html#privacy">隐私政策</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 API社区 apishequ.online · 保留所有权利</span>
+      <span style="font-size:12px;opacity:0.7">本站所有评价均为用户真实评价，不代表本站立场。投资有风险，充值需谨慎。</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data/providers.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="免费AI API测速工具 - 一键测试你的API Key响应延迟、成功率和实际价格，不存储密钥，纯前端安全处理">
+  <title>API测速工具 - API社区 | 免费测试你的API响应速度</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <style>
+    .test-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .test-hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .test-hero h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .test-hero p {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #d1fae5;
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 12px;
+    }
+
+    .input-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .input-card h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-group .hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--white);
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      background: var(--white);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .key-input-wrap {
+      position: relative;
+    }
+
+    .key-input-wrap input {
+      padding-right: 44px;
+    }
+
+    .key-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gray-light);
+      font-size: 16px;
+      padding: 4px;
+    }
+
+    .test-btn-wrap {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .btn-test {
+      padding: 12px 32px;
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 160px;
+    }
+
+    .btn-test:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+    }
+
+    .btn-test:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-test.running {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    /* 结果面板 */
+    .result-panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .result-panel h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    /* 进度条 */
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #818cf8);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* 测试日志 */
+    .test-log {
+      background: var(--dark);
+      color: #a3e635;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.8;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+
+    .log-line { margin: 0; }
+    .log-line.success { color: #4ade80; }
+    .log-line.error { color: #f87171; }
+    .log-line.info { color: #60a5fa; }
+    .log-line.warn { color: #fbbf24; }
+
+    /* 结果卡片 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .metric-good { color: var(--success); }
+    .metric-warn { color: var(--warning); }
+    .metric-bad { color: var(--danger); }
+
+    /* 历史记录 */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .history-table th {
+      text-align: left;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-bottom: 2px solid var(--border);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .history-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table tr:hover td { background: var(--bg); }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .status-dot.success { background: var(--success); }
+    .status-dot.error { background: var(--danger); }
+
+    /* 分享按钮 */
+    .share-section {
+      text-align: center;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    .share-section p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    /* 使用说明 */
+    .guide-card {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px solid #93c5fd;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .guide-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e40af;
+      margin-bottom: 12px;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: #1e40af;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      background: #3b82f6;
+      color: white;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 预设服务商快选 */
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--white);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+  </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>API社区</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../index.html">导航榜</a></li>
+      <li><a href="speedtest.html" class="active">测速工具</a></li>
+      <li><a href="compare.html">价格对比</a></li>
+      <li><a href="blacklist.html">黑名单</a></li>
+      <li><a href="vip.html" class="btn-primary">加入会员</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="test-container">
+
+  <!-- 页面标题 -->
+  <div class="test-hero">
+    <h1>⚡ API 实时测速工具</h1>
+    <p>输入你的 API Key，一键测试响应延迟、稳定性和实际速度</p>
+    <span class="security-badge">🔒 密钥仅在本地使用，不经过服务器，不存储，100%安全</span>
+  </div>
+
+  <!-- 使用说明 -->
+  <div class="guide-card">
+    <h3>📖 三步完成测速</h3>
+    <div class="guide-steps">
+      <div class="guide-step">
+        <span class="step-num">1</span>
+        <span>输入你的 Base URL 和 API Key（数据不离开你的浏览器）</span>
+      </div>
+      <div class="guide-step">
+        <span class="step-num">2</span>
+        <span>选择要测试的模型，设置测试轮数</span>
+      </div>
+      <div class="guide-step">
+        <span class="step-num">3</span>
+        <span>点击开始测速，查看延迟、成功率和 Token 速度</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 输入配置 -->
+  <div class="input-card">
+    <h2>⚙️ 测速配置</h2>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Base URL <span style="color:var(--danger)">*</span></label>
+        <input type="url" id="base-url" class="form-input"
+          placeholder="https://api.openai.com/v1"
+          value="https://api.openai.com/v1">
+        <div class="hint">API服务的基础地址，末尾不加 /</div>
+
+        <!-- 预设服务商快选 -->
+        <div style="margin-top:8px">
+          <span style="font-size:12px;color:var(--text-secondary)">快速填入：</span>
+          <div class="preset-list">
+            <button class="preset-btn" onclick="setPreset('https://api.openai.com/v1', 'gpt-4o-mini')">OpenAI官方</button>
+            <button class="preset-btn" onclick="setPreset('https://api.deepseek.com/v1', 'deepseek-chat')">DeepSeek官方</button>
+            <button class="preset-btn" onclick="setPreset('https://api.siliconflow.cn/v1', 'Qwen/Qwen2.5-7B-Instruct')">硅基流动</button>
+            <button class="preset-btn" onclick="setPreset('https://api.moonshot.cn/v1', 'moonshot-v1-8k')">Kimi</button>
+            <button class="preset-btn" onclick="setPreset('https://open.bigmodel.cn/api/paas/v4', 'glm-4-flash')">智谱GLM</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>API Key <span style="color:var(--danger)">*</span></label>
+        <div class="key-input-wrap">
+          <input type="password" id="api-key" class="form-input"
+            placeholder="sk-xxxxxxxxxxxxxxxx">
+          <button class="key-toggle" onclick="toggleKeyVisibility()" id="key-toggle-btn" title="显示/隐藏密钥">👁</button>
+        </div>
+        <div class="hint">🔒 密钥仅用于本地请求，不会发送至任何第三方服务器</div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>测试模型</label>
+        <input type="text" id="test-model" class="form-input"
+          placeholder="gpt-4o-mini"
+          value="gpt-4o-mini">
+        <div class="hint">填写模型名称，如 gpt-4o、deepseek-chat 等</div>
+      </div>
+
+      <div class="form-group">
+        <label>测试轮数</label>
+        <select id="test-rounds" class="form-select">
+          <option value="3">3轮（快速）</option>
+          <option value="5" selected>5轮（推荐）</option>
+          <option value="10">10轮（精确）</option>
+        </select>
+        <div class="hint">轮数越多结果越准确，但耗时更长</div>
+      </div>
+    </div>
+
+    <div class="test-btn-wrap">
+      <button id="start-btn" class="btn-test" onclick="startTest()">
+        ▶ 开始测速
+      </button>
+      <button class="btn btn-outline" onclick="clearResults()">清空结果</button>
+    </div>
+  </div>
+
+  <!-- 结果面板 -->
+  <div class="result-panel" id="result-panel" style="display:none">
+    <h2>📊 测速结果</h2>
+
+    <!-- 进度 -->
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">准备中...</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- 实时日志 -->
+    <div class="test-log" id="test-log">
+      <p class="log-line info">[系统] 初始化测速环境...</p>
+    </div>
+
+    <!-- 关键指标 -->
+    <div class="metrics-grid" id="metrics-grid" style="display:none">
+      <div class="metric-card">
+        <div class="metric-value metric-good" id="metric-avg-latency">--</div>
+        <div class="metric-label">平均延迟 (ms)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metric-min-latency">--</div>
+        <div class="metric-label">最低延迟 (ms)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metric-max-latency">--</div>
+        <div class="metric-label">最高延迟 (ms)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value metric-good" id="metric-success-rate">--</div>
+        <div class="metric-label">成功率</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metric-token-speed">--</div>
+        <div class="metric-label">Token速度 (个/秒)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metric-rating">--</div>
+        <div class="metric-label">综合评级</div>
+      </div>
+    </div>
+
+    <!-- 详细记录表格 -->
+    <div id="detail-table-wrap" style="display:none">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:12px">📋 详细记录</h3>
+      <div style="overflow-x:auto">
+        <table class="history-table" id="detail-table">
+          <thead>
+            <tr>
+              <th>轮次</th>
+              <th>状态</th>
+              <th>延迟(ms)</th>
+              <th>首字延迟(ms)</th>
+              <th>Token数</th>
+              <th>速度(tok/s)</th>
+              <th>错误信息</th>
+            </tr>
+          </thead>
+          <tbody id="detail-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 分享 -->
+    <div class="share-section" id="share-section" style="display:none">
+      <p>测速完成！分享你的测速结果，帮助其他开发者做决策</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="copyResult()">📋 复制测速报告</button>
+        <button class="btn btn-outline" onclick="generateImage()">🖼 生成分享图</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="input-card">
+    <h2>❓ 常见问题</h2>
+    <div style="display:grid;gap:16px">
+      <div>
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px">我的 API Key 安全吗？</h4>
+        <p style="font-size:13px;color:var(--text-secondary)">100%安全。本工具所有逻辑均在你的浏览器本地执行，API请求直接从你的浏览器发出，密钥不经过我们的任何服务器，我们无法获取。</p>
+      </div>
+      <div>
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px">测速会消耗多少 Token？</h4>
+        <p style="font-size:13px;color:var(--text-secondary)">每轮测试发送一个简短问题（约5 token），接收约50 token回复。5轮测试总消耗约275 token，费用极低（约¥0.001以内）。</p>
+      </div>
+      <div>
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px">为什么测速结果跟实际使用有差异？</h4>
+        <p style="font-size:13px;color:var(--text-secondary)">测速结果反映测试时间段的服务状态。实际使用延迟受网络状况、并发压力、Prompt长度等多种因素影响，建议不同时段多次测试取均值。</p>
+      </div>
+      <div>
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px">支持哪些 API 格式？</h4>
+        <p style="font-size:13px;color:var(--text-secondary)">支持所有兼容 OpenAI Chat Completions 格式的 API（包括 OpenAI、DeepSeek、硅基流动、Kimi、智谱、各类中转站等）。</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 页脚 -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-bottom" style="text-align:center;justify-content:center">
+      <span>© 2025 API社区 apishequ.online · <a href="../index.html" style="color:var(--gray-light)">返回首页</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ========================================
+// API 测速核心逻辑
+// 纯前端，密钥不离开浏览器
+// ========================================
+
+let isRunning = false;
+let testResults = [];
+
+// 预设服务商
+function setPreset(url, model) {
+  document.getElementById('base-url').value = url;
+  document.getElementById('test-model').value = model;
+  showToast('已填入 ' + url);
+}
+
+// 显示/隐藏密钥
+function toggleKeyVisibility() {
+  const input = document.getElementById('api-key');
+  const btn = document.getElementById('key-toggle-btn');
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    btn.textContent = '👁';
+  }
+}
+
+// 添加日志行
+function addLog(msg, type = '') {
+  const log = document.getElementById('test-log');
+  const line = document.createElement('p');
+  line.className = 'log-line' + (type ? ' ' + type : '');
+  const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  line.textContent = `[${time}] ${msg}`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+// 更新进度
+function setProgress(current, total) {
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-text').textContent = `测试进度 ${current}/${total}`;
+}
+
+// 单次测速
+async function runSingleTest(baseUrl, apiKey, model, round) {
+  const url = baseUrl.replace(/\/$/, '') + '/chat/completions';
+  const startTime = performance.now();
+  let firstTokenTime = null;
+  let totalTokens = 0;
+  let errorMsg = '';
+
+  try {
+    addLog(`第 ${round} 轮测试开始...`, 'info');
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [{ role: 'user', content: '请用一句话介绍你自己' }],
+        max_tokens: 60,
+        stream: true
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(`HTTP ${response.status}: ${errData?.error?.message || response.statusText}`);
+    }
+
+    // 流式读取计算首字时延
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      if (firstTokenTime === null) {
+        firstTokenTime = performance.now();
+      }
+
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n').filter(l => l.startsWith('data: '));
+
+      for (const line of lines) {
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(data);
+          const content = parsed.choices?.[0]?.delta?.content;
+          if (content) totalTokens++;
+        } catch(e) {}
+      }
+    }
+
+    const endTime = performance.now();
+    const totalLatency = Math.round(endTime - startTime);
+    const firstLatency = firstTokenTime ? Math.round(firstTokenTime - startTime) : totalLatency;
+    const tokenSpeed = totalTokens > 0 ? Math.round(totalTokens / ((endTime - (firstTokenTime || startTime)) / 1000)) : 0;
+
+    addLog(`第 ${round} 轮完成 ✓ 延迟: ${totalLatency}ms | 首字: ${firstLatency}ms | ${totalTokens} tokens @ ${tokenSpeed}tok/s`, 'success');
+
+    return {
+      round,
+      success: true,
+      latency: totalLatency,
+      firstTokenLatency: firstLatency,
+      tokens: totalTokens,
+      tokenSpeed,
+      error: ''
+    };
+
+  } catch (err) {
+    const endTime = performance.now();
+    errorMsg = err.message;
+    addLog(`第 ${round} 轮失败 ✗ ${errorMsg}`, 'error');
+    return {
+      round,
+      success: false,
+      latency: Math.round(endTime - startTime),
+      firstTokenLatency: 0,
+      tokens: 0,
+      tokenSpeed: 0,
+      error: errorMsg
+    };
+  }
+}
+
+// 开始测速主函数
+async function startTest() {
+  if (isRunning) return;
+
+  const baseUrl = document.getElementById('base-url').value.trim();
+  const apiKey = document.getElementById('api-key').value.trim();
+  const model = document.getElementById('test-model').value.trim();
+  const rounds = parseInt(document.getElementById('test-rounds').value);
+
+  if (!baseUrl) { showToast('请输入 Base URL'); return; }
+  if (!apiKey) { showToast('请输入 API Key'); return; }
+  if (!model) { showToast('请输入模型名称'); return; }
+
+  isRunning = true;
+  testResults = [];
+
+  // 显示结果面板
+  document.getElementById('result-panel').style.display = 'block';
+  document.getElementById('metrics-grid').style.display = 'none';
+  document.getElementById('detail-table-wrap').style.display = 'none';
+  document.getElementById('share-section').style.display = 'none';
+  document.getElementById('test-log').innerHTML = '';
+  document.getElementById('detail-table-body').innerHTML = '';
+
+  // 更新按钮状态
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 测速中...';
+  btn.classList.add('running');
+
+  addLog(`开始测速 | URL: ${baseUrl} | 模型: ${model} | 轮数: ${rounds}`, 'info');
+  addLog('注意：请求直接从您的浏览器发出，密钥不经过本站服务器', 'warn');
+  setProgress(0, rounds);
+
+  // 滚动到结果
+  document.getElementById('result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // 依次执行测试
+  for (let i = 1; i <= rounds; i++) {
+    const result = await runSingleTest(baseUrl, apiKey, model, i);
+    testResults.push(result);
+    setProgress(i, rounds);
+    addDetailRow(result);
+
+    // 轮次间隔
+    if (i < rounds) {
+      await new Promise(r => setTimeout(r, 500));
+    }
+  }
+
+  // 计算汇总
+  computeAndShowSummary();
+
+  // 恢复按钮
+  btn.disabled = false;
+  btn.textContent = '▶ 重新测速';
+  btn.classList.remove('running');
+  isRunning = false;
+}
+
+// 添加详细记录行
+function addDetailRow(r) {
+  const tbody = document.getElementById('detail-table-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>#${r.round}</td>
+    <td><span class="status-dot ${r.success ? 'success' : 'error'}"></span>${r.success ? '成功' : '失败'}</td>
+    <td>${r.latency}</td>
+    <td>${r.firstTokenLatency || '--'}</td>
+    <td>${r.tokens || '--'}</td>
+    <td>${r.tokenSpeed || '--'}</td>
+    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--danger)">${r.error || '—'}</td>
+  `;
+  tbody.appendChild(tr);
+  document.getElementById('detail-table-wrap').style.display = 'block';
+}
+
+// 计算汇总指标
+function computeAndShowSummary() {
+  const successful = testResults.filter(r => r.success);
+  const successRate = Math.round((successful.length / testResults.length) * 100);
+
+  const latencies = successful.map(r => r.latency);
+  const avgLatency = latencies.length ? Math.round(latencies.reduce((a,b) => a+b, 0) / latencies.length) : 0;
+  const minLatency = latencies.length ? Math.min(...latencies) : 0;
+  const maxLatency = latencies.length ? Math.max(...latencies) : 0;
+
+  const tokenSpeeds = successful.filter(r => r.tokenSpeed > 0).map(r => r.tokenSpeed);
+  const avgTokenSpeed = tokenSpeeds.length ? Math.round(tokenSpeeds.reduce((a,b) => a+b, 0) / tokenSpeeds.length) : 0;
+
+  // 综合评级
+  let rating, ratingClass;
+  if (successRate >= 100 && avgLatency <= 1000) { rating = 'A+'; ratingClass = 'metric-good'; }
+  else if (successRate >= 80 && avgLatency <= 2000) { rating = 'A'; ratingClass = 'metric-good'; }
+  else if (successRate >= 60 && avgLatency <= 3000) { rating = 'B'; ratingClass = 'metric-warn'; }
+  else if (successRate >= 40) { rating = 'C'; ratingClass = 'metric-warn'; }
+  else { rating = 'D'; ratingClass = 'metric-bad'; }
+
+  // 更新UI
+  document.getElementById('metric-avg-latency').textContent = avgLatency || '--';
+  document.getElementById('metric-avg-latency').className = 'metric-value ' + (avgLatency < 1000 ? 'metric-good' : avgLatency < 3000 ? 'metric-warn' : 'metric-bad');
+  document.getElementById('metric-min-latency').textContent = minLatency || '--';
+  document.getElementById('metric-max-latency').textContent = maxLatency || '--';
+  document.getElementById('metric-success-rate').textContent = successRate + '%';
+  document.getElementById('metric-success-rate').className = 'metric-value ' + (successRate >= 80 ? 'metric-good' : successRate >= 50 ? 'metric-warn' : 'metric-bad');
+  document.getElementById('metric-token-speed').textContent = avgTokenSpeed || '--';
+  document.getElementById('metric-rating').textContent = rating;
+  document.getElementById('metric-rating').className = 'metric-value ' + ratingClass;
+
+  document.getElementById('metrics-grid').style.display = 'grid';
+  document.getElementById('share-section').style.display = 'block';
+
+  addLog(`测速完成！成功率: ${successRate}% | 平均延迟: ${avgLatency}ms | 评级: ${rating}`, 'success');
+  addLog('--- 测速结束 ---', 'info');
+}
+
+// 清空结果
+function clearResults() {
+  testResults = [];
+  document.getElementById('result-panel').style.display = 'none';
+}
+
+// 复制报告
+function copyResult() {
+  if (testResults.length === 0) return;
+  const successful = testResults.filter(r => r.success);
+  const avgLatency = successful.length ? Math.round(successful.reduce((a,b) => a + b.latency, 0) / successful.length) : 0;
+  const successRate = Math.round((successful.length / testResults.length) * 100);
+
+  const baseUrl = document.getElementById('base-url').value;
+  const model = document.getElementById('test-model').value;
+
+  const report = `【API社区测速报告 - apishequ.online】
+服务地址：${baseUrl}
+测试模型：${model}
+测试时间：${new Date().toLocaleString('zh-CN')}
+
+📊 测速结果：
+- 成功率：${successRate}%
+- 平均延迟：${avgLatency}ms
+- 测试轮数：${testResults.length}轮
+
+💡 更多测评：https://apishequ.online`;
+
+  navigator.clipboard.writeText(report).then(() => {
+    showToast('✓ 测速报告已复制到剪贴板');
+  }).catch(() => {
+    showToast('复制失败，请手动复制');
+  });
+}
+
+// 生成分享图（简化版：生成Canvas截图）
+function generateImage() {
+  showToast('分享图生成功能即将上线');
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+</script>
+</body>
+</html>

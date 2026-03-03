@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI API价格横向对比 - 同等模型哪家最便宜？DeepSeek、GPT-4o、Claude实时价格对比">
+  <title>AI API 价格对比 - API社区 | 找最便宜的API服务</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <style>
+    .compare-container { max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
+
+    .compare-hero { text-align: center; margin-bottom: 32px; }
+    .compare-hero h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 24px;
+      width: fit-content;
+    }
+
+    .tab-btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .price-table-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .price-table-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .price-table-header h2 { font-size: 16px; font-weight: 600; }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .price-table th {
+      padding: 12px 16px;
+      background: var(--bg);
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .price-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .price-table tr:last-child td { border-bottom: none; }
+    .price-table tr:hover td { background: #f8fafc; }
+
+    .provider-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .provider-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .price-cell {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .price-cell.cheapest {
+      color: var(--success);
+    }
+
+    .price-cell.expensive {
+      color: var(--danger);
+    }
+
+    .price-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--primary);
+      min-width: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .tag-official {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .tag-relay {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    /* 计算器 */
+    .calc-card {
+      background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+      border: 1px solid #c4b5fd;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .calc-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #5b21b6;
+      margin-bottom: 16px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .calc-item label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #5b21b6;
+    }
+
+    .calc-item input, .calc-item select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #c4b5fd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      outline: none;
+    }
+
+    .calc-result {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .calc-result-item { text-align: center; }
+    .calc-result-item .val { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    .calc-result-item .lbl { font-size: 12px; color: var(--text-secondary); }
+
+    /* 更新时间 */
+    .update-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>API社区</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../index.html">导航榜</a></li>
+      <li><a href="speedtest.html">测速工具</a></li>
+      <li><a href="compare.html" class="active">价格对比</a></li>
+      <li><a href="blacklist.html">黑名单</a></li>
+      <li><a href="vip.html" class="btn-primary">加入会员</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="compare-container">
+
+  <div class="compare-hero">
+    <h1>💰 AI API 价格横向对比</h1>
+    <p>同等模型哪家最便宜？数据持续更新，助你省下每一分钱</p>
+  </div>
+
+  <!-- Tab切换 -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('chat', this)">对话模型</button>
+    <button class="tab-btn" onclick="switchTab('image', this)">图像生成</button>
+    <button class="tab-btn" onclick="switchTab('embedding', this)">向量嵌入</button>
+  </div>
+
+  <!-- 费用计算器 -->
+  <div class="calc-card">
+    <h2>🧮 费用计算器 · 预估你的月度成本</h2>
+    <div class="calc-grid">
+      <div class="calc-item">
+        <label>日均请求次数</label>
+        <input type="number" id="calc-reqs" value="1000" min="1" oninput="calcCost()">
+      </div>
+      <div class="calc-item">
+        <label>平均输入 Tokens</label>
+        <input type="number" id="calc-input-tokens" value="500" min="1" oninput="calcCost()">
+      </div>
+      <div class="calc-item">
+        <label>平均输出 Tokens</label>
+        <input type="number" id="calc-output-tokens" value="200" min="1" oninput="calcCost()">
+      </div>
+      <div class="calc-item">
+        <label>选择模型对比</label>
+        <select id="calc-model" onchange="calcCost()">
+          <option value="deepseek-v3">DeepSeek-V3</option>
+          <option value="gpt4o-mini">GPT-4o-mini</option>
+          <option value="gpt4o">GPT-4o</option>
+          <option value="claude-35">Claude 3.5 Sonnet</option>
+          <option value="qwen25">Qwen2.5-72B</option>
+        </select>
+      </div>
+    </div>
+    <div class="calc-result" id="calc-result">
+      <div class="calc-result-item"><div class="val" id="calc-monthly">--</div><div class="lbl">月度费用估算</div></div>
+      <div class="calc-result-item"><div class="val" id="calc-daily">--</div><div class="lbl">日均费用</div></div>
+      <div class="calc-result-item"><div class="val" id="calc-per-req">--</div><div class="lbl">每次请求费用</div></div>
+      <div class="calc-result-item"><div class="val" id="calc-provider">--</div><div class="lbl">最便宜服务商</div></div>
+    </div>
+  </div>
+
+  <!-- 对话模型价格表 -->
+  <div class="price-table-wrap" id="tab-chat">
+    <div class="price-table-header">
+      <h2>🤖 对话模型价格对比（¥/1M tokens）</h2>
+      <span style="font-size:12px;color:var(--text-secondary)">最后更新：2025-03-03 · 价格可能随时变动，请以官网为准</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="price-table" id="price-table-chat">
+        <thead>
+          <tr>
+            <th style="width:200px">服务商</th>
+            <th>类型</th>
+            <th>模型</th>
+            <th>输入价格<br><small>¥/1M tokens</small></th>
+            <th>输出价格<br><small>¥/1M tokens</small></th>
+            <th>相对便宜度</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="price-tbody-chat"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 图像生成价格表（隐藏） -->
+  <div class="price-table-wrap" id="tab-image" style="display:none">
+    <div class="price-table-header">
+      <h2>🎨 图像生成价格对比</h2>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th>服务商</th>
+            <th>模型</th>
+            <th>分辨率</th>
+            <th>单张价格</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="provider-cell"><div class="provider-dot" style="background:#10b981">硅</div><span>硅基流动</span></div></td>
+            <td>FLUX.1-schnell</td>
+            <td>1024×1024</td>
+            <td class="price-cell cheapest">免费</td>
+            <td>每日限额免费</td>
+          </tr>
+          <tr>
+            <td><div class="provider-cell"><div class="provider-dot" style="background:#6366f1">O</div><span>OpenAI官方</span></div></td>
+            <td>DALL-E-3</td>
+            <td>1024×1024</td>
+            <td class="price-cell expensive">¥2.88/张</td>
+            <td>HD质量</td>
+          </tr>
+          <tr>
+            <td><div class="provider-cell"><div class="provider-dot" style="background:#f59e0b">M</div><span>Midjourney中转</span></div></td>
+            <td>Midjourney v6</td>
+            <td>各种</td>
+            <td class="price-cell">¥0.2-0.8/张</td>
+            <td>需通过中转站</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 向量嵌入价格表（隐藏） -->
+  <div class="price-table-wrap" id="tab-embedding" style="display:none">
+    <div class="price-table-header">
+      <h2>🔢 向量嵌入价格对比</h2>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th>服务商</th>
+            <th>模型</th>
+            <th>维度</th>
+            <th>价格（¥/1M tokens）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="provider-cell"><div class="provider-dot" style="background:#10b981">硅</div><span>硅基流动</span></div></td>
+            <td>BAAI/bge-large-zh-v1.5</td>
+            <td>1024</td>
+            <td class="price-cell cheapest">免费</td>
+          </tr>
+          <tr>
+            <td><div class="provider-cell"><div class="provider-dot" style="background:#6366f1">O</div><span>OpenAI中转</span></div></td>
+            <td>text-embedding-3-small</td>
+            <td>1536</td>
+            <td class="price-cell">¥0.15</td>
+          </tr>
+          <tr>
+            <td><div class="provider-cell"><div class="provider-dot" style="background:#8b5cf6">Z</div><span>智谱GLM</span></div></td>
+            <td>embedding-3</td>
+            <td>2048</td>
+            <td class="price-cell">¥0.5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="update-note">
+    ⚠️ 价格数据仅供参考，实际价格以各服务商官网为准。如发现数据有误，欢迎
+    <a href="mailto:admin@apishequ.online">提交纠正</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-bottom" style="justify-content:center">
+      <span>© 2025 API社区 apishequ.online · <a href="../index.html" style="color:var(--gray-light)">返回首页</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// 价格数据库（¥/1M tokens）
+const PRICE_DATA = [
+  {
+    provider: 'DeepSeek官方', type: 'official', color: '#6366f1', initial: 'D',
+    model: 'DeepSeek-V3', inputPrice: 2, outputPrice: 8,
+    url: 'https://platform.deepseek.com'
+  },
+  {
+    provider: 'DeepSeek官方', type: 'official', color: '#6366f1', initial: 'D',
+    model: 'DeepSeek-R1', inputPrice: 16, outputPrice: 64,
+    url: 'https://platform.deepseek.com'
+  },
+  {
+    provider: '硅基流动', type: 'official', color: '#10b981', initial: '硅',
+    model: 'DeepSeek-V3', inputPrice: 2, outputPrice: 8,
+    url: 'https://siliconflow.cn'
+  },
+  {
+    provider: '硅基流动', type: 'official', color: '#10b981', initial: '硅',
+    model: 'Qwen2.5-72B-Instruct', inputPrice: 4, outputPrice: 4,
+    url: 'https://siliconflow.cn'
+  },
+  {
+    provider: '硅基流动', type: 'official', color: '#10b981', initial: '硅',
+    model: 'Qwen2.5-7B-Instruct', inputPrice: 0.35, outputPrice: 0.35,
+    url: 'https://siliconflow.cn'
+  },
+  {
+    provider: 'Moonshot Kimi', type: 'official', color: '#8b5cf6', initial: 'K',
+    model: 'moonshot-v1-8k', inputPrice: 12, outputPrice: 12,
+    url: 'https://platform.moonshot.cn'
+  },
+  {
+    provider: '智谱GLM', type: 'official', color: '#0891b2', initial: '智',
+    model: 'GLM-4-Flash', inputPrice: 0, outputPrice: 0,
+    url: 'https://open.bigmodel.cn'
+  },
+  {
+    provider: '智谱GLM', type: 'official', color: '#0891b2', initial: '智',
+    model: 'GLM-4', inputPrice: 100, outputPrice: 100,
+    url: 'https://open.bigmodel.cn'
+  },
+  {
+    provider: 'AiHubMix中转', type: 'relay', color: '#f59e0b', initial: 'A',
+    model: 'GPT-4o', inputPrice: 18, outputPrice: 72,
+    url: 'https://aihubmix.com'
+  },
+  {
+    provider: 'AiHubMix中转', type: 'relay', color: '#f59e0b', initial: 'A',
+    model: 'GPT-4o-mini', inputPrice: 1.1, outputPrice: 4.4,
+    url: 'https://aihubmix.com'
+  },
+  {
+    provider: 'AiHubMix中转', type: 'relay', color: '#f59e0b', initial: 'A',
+    model: 'Claude-3.5-Sonnet', inputPrice: 22, outputPrice: 110,
+    url: 'https://aihubmix.com'
+  },
+  {
+    provider: 'OhMyGPT中转', type: 'relay', color: '#ec4899', initial: 'O',
+    model: 'GPT-4o', inputPrice: 20, outputPrice: 80,
+    url: 'https://ohmygpt.com'
+  },
+  {
+    provider: 'API2D中转', type: 'relay', color: '#14b8a6', initial: 'A',
+    model: 'GPT-4o', inputPrice: 25, outputPrice: 100,
+    url: 'https://api2d.com'
+  }
+];
+
+// 计算器模型价格
+const CALC_PRICES = {
+  'deepseek-v3':  { input: 2, output: 8, name: 'DeepSeek官方' },
+  'gpt4o-mini':   { input: 1.1, output: 4.4, name: 'AiHubMix' },
+  'gpt4o':        { input: 18, output: 72, name: 'AiHubMix' },
+  'claude-35':    { input: 22, output: 110, name: 'AiHubMix' },
+  'qwen25':       { input: 4, output: 4, name: '硅基流动' }
+};
+
+// 渲染价格表
+function renderPriceTable() {
+  const tbody = document.getElementById('price-tbody-chat');
+  const maxPrice = Math.max(...PRICE_DATA.map(d => d.inputPrice + d.outputPrice));
+
+  tbody.innerHTML = PRICE_DATA
+    .sort((a, b) => (a.inputPrice + a.outputPrice) - (b.inputPrice + b.outputPrice))
+    .map((d, i) => {
+      const total = d.inputPrice + d.outputPrice;
+      const barWidth = maxPrice > 0 ? Math.max(4, Math.round((total / maxPrice) * 120)) : 4;
+      const isCheapest = i < 2;
+      const isExpensive = i >= PRICE_DATA.length - 2;
+
+      const inputFmt = d.inputPrice === 0 ? '<span style="color:#10b981;font-weight:700">免费</span>' :
+        `<span class="price-cell ${isCheapest ? 'cheapest' : isExpensive ? 'expensive' : ''}">¥${d.inputPrice}</span>`;
+      const outputFmt = d.outputPrice === 0 ? '<span style="color:#10b981;font-weight:700">免费</span>' :
+        `<span class="price-cell ${isCheapest ? 'cheapest' : isExpensive ? 'expensive' : ''}">¥${d.outputPrice}</span>`;
+
+      return `
+        <tr>
+          <td>
+            <div class="provider-cell">
+              <div class="provider-dot" style="background:${d.color}">${d.initial}</div>
+              <div>
+                <div style="font-weight:500">${d.provider}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="${d.type === 'official' ? 'tag-official' : 'tag-relay'}">
+              ${d.type === 'official' ? '官方' : '中转'}
+            </span>
+          </td>
+          <td style="font-size:13px;color:var(--text-secondary)">${d.model}</td>
+          <td>${inputFmt}</td>
+          <td>${outputFmt}</td>
+          <td>
+            <div class="price-bar-wrap">
+              <div class="price-bar" style="width:${barWidth}px;background:${isCheapest ? '#10b981' : isExpensive ? '#ef4444' : '#6366f1'}"></div>
+              <span style="font-size:12px;color:var(--text-secondary)">${total === 0 ? '免费' : '¥'+ total}</span>
+            </div>
+          </td>
+          <td>
+            <a href="${d.url}" target="_blank" rel="noopener" class="btn btn-outline" style="font-size:12px;padding:4px 10px">
+              访问 →
+            </a>
+          </td>
+        </tr>`;
+    }).join('');
+}
+
+// Tab切换
+function switchTab(tab, btn) {
+  ['chat', 'image', 'embedding'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// 费用计算器
+function calcCost() {
+  const reqs = parseInt(document.getElementById('calc-reqs').value) || 1000;
+  const inputTok = parseInt(document.getElementById('calc-input-tokens').value) || 500;
+  const outputTok = parseInt(document.getElementById('calc-output-tokens').value) || 200;
+  const modelKey = document.getElementById('calc-model').value;
+
+  const prices = CALC_PRICES[modelKey];
+  if (!prices) return;
+
+  // ¥/1M tokens → ¥/token
+  const costPerReq = (inputTok * prices.input / 1000000) + (outputTok * prices.output / 1000000);
+  const dailyCost = costPerReq * reqs;
+  const monthlyCost = dailyCost * 30;
+
+  document.getElementById('calc-per-req').textContent = '¥' + costPerReq.toFixed(6);
+  document.getElementById('calc-daily').textContent = '¥' + dailyCost.toFixed(4);
+  document.getElementById('calc-monthly').textContent = '¥' + monthlyCost.toFixed(2);
+  document.getElementById('calc-provider').textContent = prices.name;
+}
+
+// 初始化
+renderPriceTable();
+calcCost();
+</script>
+</body>
+</html>
